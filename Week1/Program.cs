@@ -52,7 +52,7 @@
             }
 
             Console.WriteLine($"End of the game. Your total score is: {game.Score}");
-            Console.Write("Press any to close the window");
+            Console.Write("Press enter to close the window");
             Console.ReadLine();
 
         }
