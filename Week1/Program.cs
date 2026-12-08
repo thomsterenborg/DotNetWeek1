@@ -5,45 +5,55 @@
         static void Main(string[] args)
         {
 
+            var game = new Game(new List<Level>
+            { 
+                new("Easy", 1, 5, 3),
+                new("Medium", 1, 20, 5),
+                new("Hard", 1, 50, 7),
+                new("Genius", 1, 100, 10),
+                new("Impossible", 1, 10000, 20)
+            }, new Random());
 
-            bool playAgain = true;
+            Console.WriteLine("-- Guess the number --");
 
-            static void PlayGame()
+            while (game.HasNextLevel && !game.IsGameOver)
             {
-                int number = new Random().Next(1, 5);
+                Level level = game.StartLevel();
+                Console.WriteLine($"Level: {level.Name}. Guess the number between {level.Min} and {level.Max - 1}");
 
-                Console.Write("choose a number between 1 and 5: ");
-                string guess = Console.ReadLine();
-
-                if (int.TryParse(guess, out int userGuess) && userGuess >= 1 && userGuess <= 5)
+                while (!level.IsOutOfAttempts && !level.hasWon)
                 {
-                    if (userGuess == number)
-                    {
-                        Console.WriteLine("Congratulations! You guessed the correct number.");
+                    Console.Write($"Attempt {level.UsedAttempts + 1}: ");
+                    string repsone = Console.ReadLine();
+
+                    if (!int.TryParse(repsone, out int guess) || !level.IsInRange(guess)){
+                        Console.WriteLine($"Invalid input. Make sure to provide a number between {level.Min} and {level.Max - 1}");
+                        continue;
                     }
-                    else if (userGuess < number)
+
+                    GuessResult result = level.Guess(guess);
+
+                    Console.WriteLine(result switch
                     {
-                        Console.WriteLine("Too low! Try again.");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Too high! Try again.");
-                    }
+                        GuessResult.TooLow => "Too low.",
+                        GuessResult.TooHigh => "Too high.",
+                        GuessResult.Correct => "Correct! Let's level up.",
+                        GuessResult.GameOver => $"Game over! The correct number was {level.randomNumber}",
+                        _ => "Something went wrong while processing your attempt"
+                    });
                 }
-                else
+
+ 
+                game.FinishLevel();
+                if (!game.IsGameOver)
                 {
-                    Console.WriteLine("Invalid input. Please enter a valid number between 1 and 5.");
+                    Console.WriteLine($"Your score after the last level is: {game.Score}");
                 }
             }
 
-            while (playAgain)
-            {
-                PlayGame();
-                Console.Write("Do you want to play again? (y/n): ");
-                string response = Console.ReadLine();
-                playAgain = response.Equals("y", StringComparison.OrdinalIgnoreCase);
-            }
-
+            Console.WriteLine($"End of the game. Your total score is: {game.Score}");
+            Console.Write("Press any to close the window");
+            Console.ReadLine();
 
         }
     }
